@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presensi Kehadiran - Metode At-Tohari</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold text-indigo-700 flex items-center gap-3">
+                Presensi Kehadiran <i class="fas fa-file-invoice text-indigo-500"></i>
+            </h1>
+            <p class="text-slate-500 text-lg font-medium italic mt-1">Pelatihan Membaca Al-Quran Metode At-Tohari Jilid 2</p>
+        </header>
+
+        <!-- Statistik -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 text-center md:text-left">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <div class="text-xs text-slate-500 uppercase font-bold mb-1">Total Peserta</div>
+                <div id="stat-total" class="text-2xl font-bold">0</div>
+            </div>
+            <div class="bg-blue-50 p-4 rounded-2xl shadow-sm border border-blue-100 text-blue-700">
+                <div class="text-xs uppercase font-bold mb-1">Laki-laki</div>
+                <div id="stat-pria" class="text-2xl font-bold">0</div>
+            </div>
+            <div class="bg-pink-50 p-4 rounded-2xl shadow-sm border border-pink-100 text-pink-700">
+                <div class="text-xs uppercase font-bold mb-1">Perempuan</div>
+                <div id="stat-wanita" class="text-2xl font-bold">0</div>
+            </div>
+            <div class="bg-emerald-50 p-4 rounded-2xl shadow-sm border border-emerald-100 text-emerald-700">
+                <div class="text-xs uppercase font-bold mb-1">Sudah Lunas</div>
+                <div id="stat-lunas" class="text-2xl font-bold">0</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Kolom Kiri: Form Input -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden sticky top-8">
+                    <div class="bg-indigo-600 p-4 flex items-center gap-2 text-white font-semibold">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Input Data Baru</span>
+                    </div>
+                    <form id="form-presensi" class="p-6 space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1 text-slate-600">Nama Lengkap</label>
+                            <input type="text" id="input-nama" placeholder="Nama Peserta..." class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-1 text-slate-600">Jenis Kelamin</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="setGender('Laki-laki')" id="btn-pria" class="flex items-center justify-center gap-2 p-2 rounded-lg border transition-all bg-indigo-50 border-indigo-500 text-indigo-700 font-bold">
+                                    <i class="fas fa-mars"></i> Laki-laki
+                                </button>
+                                <button type="button" onclick="setGender('Perempuan')" id="btn-wanita" class="flex items-center justify-center gap-2 p-2 rounded-lg border transition-all bg-white border-slate-200 text-slate-500">
+                                    <i class="fas fa-venus"></i> Perempuan
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-1 text-slate-600">Cabang</label>
+                            <div class="relative">
+                                <i class="fas fa-building absolute left-3 top-3 text-slate-400"></i>
+                                <select id="input-cabang" class="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-indigo-500 bg-white cursor-pointer" required>
+                                    <option value="" disabled selected>Pilih Cabang...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-1 text-slate-600">No. WhatsApp</label>
+                            <div class="relative">
+                                <i class="fas fa-phone absolute left-3 top-3 text-slate-400"></i>
+                                <input type="tel" id="input-hp" placeholder="08xxxxxxxx" class="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+
+                        <div class="pt-2">
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" id="input-bayar" class="w-5 h-5 accent-emerald-500">
+                                <span id="label-bayar" class="text-sm font-medium text-slate-500">Belum Lunas</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition-all shadow-lg mt-4">
+                            Daftarkan Peserta
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Tabel -->
+            <div class="lg:col-span-2 space-y-4">
+                <!-- Kontrol Tabel -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i class="fas fa-search absolute left-3 top-3 text-slate-400"></i>
+                        <input type="text" id="search-input" placeholder="Cari nama atau cabang..." class="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="filter-status" class="bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="semua">Semua Status</option>
+                            <option value="sudah">Sudah Lunas</option>
+                            <option value="belum">Belum Lunas</option>
+                        </select>
+                        <button onclick="downloadCSV()" id="btn-download" title="Unduh CSV untuk Excel/Google Sheets" class="bg-emerald-600 hover:bg-emerald-700 text-white p-2.5 rounded-lg transition-all shadow-sm">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabel -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 border-b border-slate-100">
+                                <tr>
+                                    <th class="p-4 text-xs font-bold text-slate-400 uppercase">Peserta</th>
+                                    <th class="p-4 text-xs font-bold text-slate-400 uppercase">Cabang</th>
+                                    <th class="p-4 text-xs font-bold text-slate-400 uppercase text-center">Bayar</th>
+                                    <th class="p-4 text-xs font-bold text-slate-400 uppercase text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body" class="divide-y divide-slate-50 text-sm">
+                                <!-- Baris data akan muncul di sini -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="empty-state" class="hidden p-12 text-center text-slate-400 italic font-medium">
+                        Tidak ada data yang cocok.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Konfigurasi Cabang
+        const DAFTAR_CABANG = [
+            "Andong", "Banyudono 1", "Banyudono 2", "Boyolali 1", "Boyolali 2", 
+            "Cepogo", "Gladaksari", "Juwangi", "Karanggede 1", "Karanggede 2", 
+            "Kemusu 1", "Kemusu 2", "Kemusu 3", "Klego", "Mojosongo 1", 
+            "Mojosongo 2", "Mojosongo 3", "Mojosongo 4", "Musuk", "Ngemplak 1", 
+            "Ngemplak 2", "Ngemplak 3", "Ngemplak 4", "Ngemplak 5", "Nogosari 1", 
+            "Nogosari 2", "Nogosari 3", "Nogosari 4", "Nogosari 5", "Sambi 1", 
+            "Sambi 2", "Sawit", "Selo", "Simo 1", "Simo 2", "Simo 3", 
+            "Tamansari", "Teras 1", "Teras 2", "Wonosegoro"
+        ];
+
+        // State Global
+        let presensi = JSON.parse(localStorage.getItem('presensi_at_tohari_jilid2')) || [];
+        let genderTerpilih = 'Laki-laki';
+
+        // Isi Dropdown Cabang
+        const selectCabang = document.getElementById('input-cabang');
+        DAFTAR_CABANG.sort().forEach(cabang => {
+            const opt = document.createElement('option');
+            opt.value = cabang;
+            opt.textContent = cabang;
+            selectCabang.appendChild(opt);
+        });
+
+        // Set Gender Toggle
+        function setGender(g) {
+            genderTerpilih = g;
+            const bPria = document.getElementById('btn-pria');
+            const bWanita = document.getElementById('btn-wanita');
+            
+            if (g === 'Laki-laki') {
+                bPria.className = "flex items-center justify-center gap-2 p-2 rounded-lg border transition-all bg-indigo-50 border-indigo-500 text-indigo-700 font-bold";
+                bWanita.className = "flex items-center justify-center gap-2 p-2 rounded-lg border transition-all bg-white border-slate-200 text-slate-500";
+            } else {
+                bWanita.className = "flex items-center justify-center gap-2 p-2 rounded-lg border transition-all bg-pink-50 border-pink-500 text-pink-700 font-bold";
+                bPria.className = "flex items-center justify-center gap-2 p-2 rounded-lg border transition-all bg-white border-slate-200 text-slate-500";
+            }
+        }
+
+        // Checkbox Visuals
+        document.getElementById('input-bayar').addEventListener('change', function() {
+            const label = document.getElementById('label-bayar');
+            label.textContent = this.checked ? "Sudah Lunas" : "Belum Lunas";
+            label.className = this.checked ? "text-sm font-medium text-emerald-600" : "text-sm font-medium text-slate-500";
+        });
+
+        // Form Submit
+        document.getElementById('form-presensi').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const dataBaru = {
+                id: Date.now(),
+                nama: document.getElementById('input-nama').value.trim(),
+                cabang: document.getElementById('input-cabang').value,
+                noHp: document.getElementById('input-hp').value.trim(),
+                gender: genderTerpilih,
+                lunas: document.getElementById('input-bayar').checked,
+                waktu: new Date().toLocaleString('id-ID')
+            };
+
+            presensi.unshift(dataBaru);
+            simpanDanRender();
+            
+            // Reset
+            this.reset();
+            setGender('Laki-laki');
+            document.getElementById('label-bayar').textContent = "Belum Lunas";
+            document.getElementById('label-bayar').className = "text-sm font-medium text-slate-500";
+        });
+
+        // Fungsi Core
+        function simpanDanRender() {
+            localStorage.setItem('presensi_at_tohari_jilid2', JSON.stringify(presensi));
+            renderStatistik();
+            renderTabel();
+        }
+
+        function toggleStatus(id) {
+            presensi = presensi.map(p => p.id === id ? {...p, lunas: !p.lunas} : p);
+            simpanDanRender();
+        }
+
+        function hapus(id) {
+            if(confirm("Hapus data peserta ini dari daftar?")) {
+                presensi = presensi.filter(p => p.id !== id);
+                simpanDanRender();
+            }
+        }
+
+        function renderStatistik() {
+            const lunasCount = presensi.filter(p => p.lunas).length;
+            const priaCount = presensi.filter(p => p.gender === 'Laki-laki').length;
+            const wanitaCount = presensi.filter(p => p.gender === 'Perempuan').length;
+
+            document.getElementById('stat-total').innerText = presensi.length;
+            document.getElementById('stat-pria').innerText = priaCount;
+            document.getElementById('stat-wanita').innerText = wanitaCount;
+            document.getElementById('stat-lunas').innerText = lunasCount;
+        }
+
+        function renderTabel() {
+            const cari = document.getElementById('search-input').value.toLowerCase();
+            const filter = document.getElementById('filter-status').value;
+            const body = document.getElementById('table-body');
+            const state = document.getElementById('empty-state');
+
+            const filtered = presensi.filter(p => {
+                const matchCari = p.nama.toLowerCase().includes(cari) || p.cabang.toLowerCase().includes(cari);
+                const matchFilter = filter === 'semua' ? true : (filter === 'sudah' ? p.lunas : !p.lunas);
+                return matchCari && matchFilter;
+            });
+
+            body.innerHTML = '';
+            if(filtered.length === 0) {
+                state.classList.remove('hidden');
+            } else {
+                state.classList.add('hidden');
+                filtered.forEach(p => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50 transition-colors";
+                    tr.innerHTML = `
+                        <td class="p-4">
+                            <div class="flex items-center gap-2">
+                                <i class="fas ${p.gender === 'Laki-laki' ? 'fa-mars text-blue-500' : 'fa-venus text-pink-500'} text-xs"></i>
+                                <span class="font-bold text-slate-700 capitalize">${p.nama}</span>
+                            </div>
+                            <div class="text-xs text-slate-400">${p.noHp || 'No HP (-) '}</div>
+                        </td>
+                        <td class="p-4">
+                            <span class="bg-slate-100 text-slate-600 px-2 py-1 rounded text-xs font-semibold">${p.cabang}</span>
+                        </td>
+                        <td class="p-4 text-center">
+                            <button onclick="toggleStatus(${p.id})" class="mx-auto flex items-center px-3 py-1 rounded-full text-[10px] font-bold uppercase transition-all shadow-sm ${p.lunas ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                ${p.lunas ? 'Lunas' : 'Belum'}
+                            </button>
+                        </td>
+                        <td class="p-4 text-right">
+                            <button onclick="hapus(${p.id})" class="text-slate-300 hover:text-rose-500 transition-colors px-2">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    `;
+                    body.appendChild(tr);
+                });
+            }
+        }
+
+        // Ekspor CSV
+        function downloadCSV() {
+            if (presensi.length === 0) return;
+            const headers = ["Nama", "Gender", "Cabang", "WhatsApp", "Status Bayar", "Waktu Daftar"];
+            const rows = presensi.map(p => [
+                `"${p.nama}"`, 
+                `"${p.gender}"`, 
+                `"${p.cabang}"`, 
+                `"${p.noHp}"`, 
+                `"${p.lunas ? 'Lunas' : 'Belum'}"`, 
+                `"${p.waktu}"`
+            ]);
+            const content = headers.join(",") + "\n" + rows.map(r => r.join(",")).join("\n");
+            const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Presensi_Jilid2_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // Listener Cari & Filter
+        document.getElementById('search-input').addEventListener('input', renderTabel);
+        document.getElementById('filter-status').addEventListener('change', renderTabel);
+
+        // Load Awal
+        window.onload = simpanDanRender;
+    </script>
+</body>
+</html>
